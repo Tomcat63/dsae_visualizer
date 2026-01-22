@@ -1,0 +1,117 @@
+[
+  {
+    "id": 1,
+    "name": "KENNUNG",
+    "details": "Datensatz-Kennung. Festwert 'DSAE'. Dient zur eindeutigen Identifizierung des Datensatzes als Meldung von Anrechnungszeiten/Entgeltersatzleistungen."
+  },
+  {
+    "id": 2,
+    "name": "VERFAHREN",
+    "details": "Datenaustausch-Verfahren. Festwert 'DEUEV'. Kennzeichnet das Verfahren des Datenaustauschs gemäß der Datenerfassungs- und -übermittlungsverordnung."
+  },
+  {
+    "id": 3,
+    "name": "BBNR-ABSENDER",
+    "details": "Betriebsnummer des Absenders (8 Stellen). Muss linksbündig stehen und mit nachfolgenden Leerzeichen auf 15 Stellen aufgefüllt werden."
+  },
+  {
+    "id": 4,
+    "name": "BBNR-EMPFÄNGER",
+    "details": "Betriebsnummer des Empfängers (8 Stellen). In der Regel die Betriebsnummer des zuständigen Rentenversicherungsträgers oder der Datenstelle der Rentenversicherung (DSRV)."
+  },
+  {
+    "id": 5,
+    "name": "VERSION-NR",
+    "details": "Versionsnummer des Datensatzes. Seit dem 01.01.2025 ist der Festwert '03' zu verwenden. Altere Versionen werden nicht mehr unterstützt."
+  },
+  {
+    "id": 6,
+    "name": "DATUM-ERSTELLUNG",
+    "details": "Zeitpunkt der Erstellung des Datensatzes im Format JJJJMMTTHHMMSSNNNNNN (Jahr, Monat, Tag, Stunde, Minute, Sekunde, Mikrosekunden)."
+  },
+  {
+    "id": 7,
+    "name": "FEHLER-KENNZ",
+    "details": "Kennzeichen für die Fehlerhaftigkeit des Datensatzes:\n0 = fehlerfrei\n1 = fehlerhaft (Meldung wurde von der DSRV oder dem RV-Träger abgewiesen)\n2 = manuelle Klärung erforderlich."
+  },
+  {
+    "id": 8,
+    "name": "FEHLER-ANZAHL",
+    "details": "Gibt die Anzahl der im Datensatz enthaltenen Fehler an. Bei fehlerfreien Meldungen steht hier '00'."
+  },
+  {
+    "id": 9,
+    "name": "VSNR",
+    "details": "Versicherungsnummer des Versicherten. Format: Bereichsnummer (2), Geburtstag (2), Geburtsmonat (2), Geburtsjahr (2), Anfangsbuchstabe des Geburtsnamens (1), Seriennummer (2), Prüfziffer (1)."
+  },
+  {
+    "id": 10,
+    "name": "VSTR",
+    "details": "Nummer des zuständigen Versicherungsträgers (z.B. DRV Bund = 11-19, DRV Knappschaft-Bahn-See = 80, etc.)."
+  },
+  {
+    "id": 11,
+    "name": "BBNR-VU",
+    "details": "Betriebsnummer des Verursachers. Die Stelle, die die Meldung ursprünglich veranlasst hat (z.B. Krankenkasse oder Arbeitsagentur)."
+  },
+  {
+    "id": 12,
+    "name": "AZ-VU",
+    "details": "Aktenzeichen des Verursachers. Dient der internen Zuordnung der Meldung beim Absender. Kann alphanumerische Zeichen enthalten."
+  },
+  {
+    "id": 13,
+    "name": "RESERVE",
+    "details": "Reserviertes Feld. Muss mit der Grundstellung 'Leerzeichen' belegt sein. Darf keine anderen Werte enthalten."
+  },
+  {
+    "id": 14,
+    "name": "BBNR-BEI",
+    "details": "Betriebsnummer der Beihilfestelle. Nur relevant, wenn eine Meldung im Rahmen von Beihilfeansprüchen erfolgt. Sonst Leerzeichen."
+  },
+  {
+    "id": 15,
+    "name": "RESERVE",
+    "details": "Feld nicht belegt (Grundstellung Leerzeichen)."
+  },
+  {
+    "id": 16,
+    "name": "MMAZ",
+    "details": "Merkmal Anrechnungszeiten vorhanden.\n'J' = Baustein DBAZ ist am Ende des Datensatzes angehängt.\n'N' = Es folgt kein Baustein DBAZ."
+  },
+  {
+    "id": 17,
+    "name": "MMEZ",
+    "details": "Merkmal Entgeltersatzleistungen vorhanden.\n'J' = Baustein DBEZ ist am Ende des Datensatzes angehängt.\n'N' = Es folgt kein Baustein DBEZ.\nHinweis: MMAZ und MMEZ können nicht gleichzeitig 'J' sein."
+  },
+  {
+    "id": 18,
+    "name": "RESERVE",
+    "details": "Feld nicht belegt (Grundstellung Leerzeichen)."
+  },
+  {
+    "id": 21,
+    "name": "DBAZ-KENN",
+    "details": "Baustein-Kennung 'DBAZ'. Markiert den Beginn des Bausteins für Anrechnungszeiten."
+  },
+  {
+    "id": 22,
+    "name": "KENNZST",
+    "details": "Storno-Kennzeichen.\n'N' = Neumeldung / Keine Stornierung.\n'J' = Stornierung einer bereits abgegebenen Meldung."
+  },
+  {
+    "id": 23,
+    "name": "LEAT",
+    "details": "Art der Anrechnungszeit (Leistungsart).\nBeispiele: 41 = Arbeitslosigkeit mit Leistungsbezug, 40 = Sperrzeit, 46 = Bezug von Bürgergeld."
+  },
+  {
+    "id": 24,
+    "name": "ZRBG",
+    "details": "Zeitraum-Beginn der Anrechnungszeit im Format JJJJMMTT. Muss ein gültiges Datum sein."
+  },
+  {
+    "id": 25,
+    "name": "ZREN",
+    "details": "Zeitraum-Ende der Anrechnungszeit im Format JJJJMMTT. Muss nach oder am Zeitraum-Beginn liegen."
+  }
+]

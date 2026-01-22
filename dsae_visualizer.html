@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSAE-Meldungsformat Visualizer (Edition v2)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+
+            --f-cyan: #22d3ee;
+            --f-emerald: #34d399;
+            --f-amber: #fbbf24;
+            --f-rose: #fb7185;
+            --f-indigo: #818cf8;
+            --f-orange: #fb923c;
+            --f-lime: #a3e635;
+            --f-fuchsia: #e879f9;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: left;
+            margin-bottom: 30px;
+            padding: 40px;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 24px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            background: #0f172a;
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .message-editor {
+            background: #020617;
+            border-radius: 16px;
+            padding: 30px;
+            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            line-height: 2.2;
+            /* Etwas mehr Zeilenabstand für bessere Lesbarkeit */
+            word-break: break-all;
+            border: 1px solid #1e293b;
+            min-height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 4px;
+            /* Kleiner Abstand zwischen den Feldern */
+        }
+
+        .field-span {
+            display: inline-block;
+            padding: 2px 8px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 3px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            /* Dezent hervorgehoben */
+            border-radius: 4px;
+            white-space: pre-wrap;
+            /* WICHTIG: Erhält Leerzeichen */
+            min-width: 1ch;
+            /* Mindestbreite für einzelne Zeichen */
+        }
+
+        .field-span:hover {
+            background: rgba(255, 255, 255, 0.1);
+            filter: brightness(1.3) saturate(1.2);
+            transform: translateY(-2px);
+            z-index: 10;
+        }
+
+        .field-span.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom: 3px solid white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        .spec-table th {
+            text-align: left;
+            padding: 12px;
+            background: #0f172a;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .spec-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .validation-section {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            margin-top: 24px;
+        }
+
+        .validation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .validation-card {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-left: 4px solid var(--success);
+        }
+
+        .validation-card.error {
+            border-left-color: var(--danger);
+        }
+
+        .scenario-description {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            margin-top: 24px;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .scenario-description h3 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #1e293b;
+            color: white;
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #1e293b;
+            border: 1px solid var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+            font-size: 0.9rem;
+        }
+
+        .field-nr {
+            background: var(--primary);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .value-display {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            color: var(--f-cyan);
+            border: 1px solid var(--primary);
+        }
+
+        .detail-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        #field-explanation-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 8px;
+            border-left: 3px solid var(--secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; align-items: center; gap: 24px;">
+                <img src="logo.png" alt="Logo" style="height: 80px; width: auto; object-fit: contain;">
+                <div>
+                    <h1 style="display: flex; align-items: center; gap: 15px;">DSAE <span
+                            style="font-size: 0.5em; opacity: 0.5; font-weight: 300; background: none; -webkit-text-fill-color: var(--text-secondary); height: auto;">Datensatz
+                            Visualizer, Team ET1</span></h1>
+                    <p style="color: var(--text-secondary)">Analyse & Validierung gemäß <a
+                            href="https://www.gkv-datenaustausch.de/media/dokumente/arbeitgeber/deuev/fehlerpruefungsverfahren_1/datensatzbeschreibungen/DATENSATZ_DSAE_13_03_2025.pdf"
+                            target="_blank"
+                            style="color: var(--primary); text-decoration: none; border-bottom: 1px dashed var(--primary);">DSAE
+                            Spezifikation 2025</a></p>
+                </div>
+            </div>
+        </header>
+
+        <div class="controls-row" style="display: flex; gap: 12px; margin-bottom: 24px;">
+            <button class="btn btn-primary" onclick="loadSample('maz')">📄 MAZ-Meldung</button>
+            <button class="btn" onclick="loadSample('storno')">🔄 Storno-Meldung</button>
+            <button class="btn" onclick="loadSample('krank')">🏥 Krankengeld (DBEZ)</button>
+            <button class="btn" onclick="exportData()" style="margin-left: auto;">💾 Export .txt</button>
+        </div>
+
+        <div class="main-layout">
+            <div class="left-col">
+                <div class="panel">
+                    <div class="tabs">
+                        <div class="tab active" id="tab-visual-btn" onclick="switchTab('visual')">Visualisierung</div>
+                        <div class="tab" id="tab-spec-btn" onclick="switchTab('spec')">Spezifikation 2025</div>
+                    </div>
+
+                    <!-- Filter-Sektion -->
+                    <div
+                        style="background: rgba(15, 23, 42, 0.5); padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--border);">
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label for="filter-type"
+                                    style="font-size: 0.85rem; color: var(--text-secondary);">Feld-Typ:</label>
+                                <select id="filter-type" onchange="applyFilters()"
+                                    style="background: var(--bg-card); color: white; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 0.85rem;">
+                                    <option value="all">Alle Typen (an, n)</option>
+                                    <option value="an">an (alphanumerisch)</option>
+                                    <option value="n">n (numerisch)</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label for="filter-req"
+                                    style="font-size: 0.85rem; color: var(--text-secondary);">Pflicht:</label>
+                                <select id="filter-req" onchange="applyFilters()"
+                                    style="background: var(--bg-card); color: white; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 0.85rem;">
+                                    <option value="all">Alle (M, m, K, k)</option>
+                                    <option value="M">M (Mussangabe)</option>
+                                    <option value="m">m (Muss unter Bed.)</option>
+                                    <option value="K">K (Pflicht bekannt)</option>
+                                    <option value="k">k (Kannangabe)</option>
+                                </select>
+                            </div>
+                            <div id="filter-count" style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-visual" class="tab-content active">
+                        <div class="message-editor" id="message-container"></div>
+                    </div>
+
+                    <div id="tab-spec" class="tab-content">
+                        <div style="max-height: 600px; overflow-y: auto;">
+                            <table class="spec-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nr.</th>
+                                        <th>Stellen</th>
+                                        <th>Name</th>
+                                        <th>Typ</th>
+                                        <th>Pfl.</th>
+                                        <th>Beschreibung</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="spec-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="validation-section">
+                    <h2 style="margin-bottom: 20px; font-size: 1.25rem;">✓ Validierungs-Check</h2>
+                    <div class="validation-grid" id="validation-grid"></div>
+                </div>
+
+                <div class="scenario-description" id="scenario-desc-panel" style="display: none;">
+                    <h3 id="scenario-title">💡 Szenario-Beschreibung</h3>
+                    <div id="scenario-text" style="font-size: 1rem; color: var(--text-primary);"></div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="panel" style="position: sticky; top: 20px;">
+                    <h2>Feld-Details</h2>
+                    <div id="field-info-content">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 50px 0;">
+                            Klicken Sie auf ein Feld für Details.
+                        </p>
+                    </div>
+                    <div id="active-value-display" style="display: none;">
+                        <span class="detail-label">Aktueller Wert (Rohdaten)</span>
+                        <div class="value-display" id="current-field-value"></div>
+                        <div id="field-explanation-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        const FIELD_DETAILS = {
+            1: "Datensatz-Kennung. Festwert 'DSAE'. Dient zur eindeutigen Identifizierung des Datensatzes als Meldung von Anrechnungszeiten/Entgeltersatzleistungen.",
+            2: "Datenaustausch-Verfahren. Festwert 'DEUEV'. Kennzeichnet das Verfahren des Datenaustauschs gemäß der Datenerfassungs- und -übermittlungsverordnung.",
+            3: "Betriebsnummer des Absenders (8 Stellen). Muss linksbündig stehen und mit nachfolgenden Leerzeichen auf 15 Stellen aufgefüllt werden.",
+            4: "Betriebsnummer des Empfängers (8 Stellen). In der Regel die Betriebsnummer des zuständigen Rentenversicherungsträgers oder der Datenstelle der Rentenversicherung (DSRV).",
+            5: "Versionsnummer des Datensatzes. Seit dem 01.01.2025 ist der Festwert '03' zu verwenden. Ältere Versionen werden nicht mehr unterstützt.",
+            6: "Zeitpunkt der Erstellung des Datensatzes im Format JJJJMMTTHHMMSSNNNNNN (Jahr, Monat, Tag, Stunde, Minute, Sekunde, Mikrosekunden).",
+            7: "Kennzeichen für die Fehlerhaftigkeit des Datensatzes: 0=fehlerfrei, 1=fehlerhaft (Meldung wurde abgewiesen), 2=manuelle Klärung erforderlich.",
+            8: "Gibt die Anzahl der im Datensatz enthaltenen Fehler an. Bei fehlerfreien Meldungen steht hier '00'.",
+            9: "Versicherungsnummer des Versicherten. Format: Bereichsnummer (2), Geburtstag (2), Geburtsmonat (2), Geburtsjahr (2), Anfangsbuchstabe des Geburtsnamens (1), Seriennummer (2), Prüfziffer (1).",
+            10: "Nummer des zuständigen Versicherungsträgers (z.B. DRV Bund = 11-19, DRV Knappschaft-Bahn-See = 80, etc.).",
+            11: "Betriebsnummer des Verursachers. Die Stelle, die die Meldung ursprünglich veranlasst hat (z.B. Krankenkasse oder Arbeitsagentur).",
+            12: "Aktenzeichen des Verursachers. Dient der internen Zuordnung der Meldung beim Absender. Kann alphanumerische Zeichen enthalten.",
+            13: "Reserviertes Feld. Muss mit der Grundstellung 'Leerzeichen' belegt sein. Darf keine anderen Werte enthalten.",
+            14: "Betriebsnummer der Beihilfestelle. Nur relevant, wenn eine Meldung im Rahmen von Beihilfeansprüchen erfolgt. Sonst Leerzeichen.",
+            15: "Feld nicht belegt (Grundstellung Leerzeichen).",
+            16: "Merkmal Anrechnungszeiten vorhanden: 'J' = Baustein DBAZ ist am Ende des Datensatzes angehängt. 'N' = Es folgt kein Baustein DBAZ.",
+            17: "Merkmal Entgeltersatzleistungen vorhanden: 'J' = Baustein DBEZ ist am Ende des Datensatzes angehängt. 'N' = Es folgt kein Baustein DBEZ. MMAZ und MMEZ können nicht gleichzeitig 'J' sein.",
+            18: "Feld nicht belegt (Grundstellung Leerzeichen).",
+            19: "Kennzeichen Übergang (BA-Verfahren): 1=coLei, A=ALLEGRO, 5=andere.",
+            20: "Grundstellung Leerzeichen (Feld nicht belegt).",
+            21: "Baustein-Kennung 'DBAZ'. Markiert den Beginn des Bausteins für Anrechnungszeiten.",
+            22: "Storno-Kennzeichen: 'N' = Neumeldung, 'J' = Stornierung einer bereits abgegebenen Meldung.",
+            23: "Art der Anrechnungszeit (Leistungsart). Beispiele: 41 = Arbeitslosigkeit mit Leistungsbezug, 40 = Sperrzeit, 46 = Bürgergeld.",
+            24: "Zeitraum-Beginn der Anrechnungszeit im Format JJJJMMTT. Muss ein gültiges Datum sein.",
+            25: "Zeitraum-Ende der Anrechnungszeit im Format JJJJMMTT. Muss nach oder am Zeitraum-Beginn liegen."
+        };
+
+        const DSAE_SPEC = [
+            { id: 1, pos: [1, 4], name: "KENNUNG", type: "an", req: "M", color: "var(--f-indigo)", desc: "Datensatz-Kennung. Festwert 'DSAE'." },
+            { id: 2, pos: [5, 9], name: "VERFAHREN", type: "an", req: "M", color: "var(--f-cyan)", desc: "Datenaustausch-Verfahren. Festwert 'DEUEV'." },
+            { id: 3, pos: [10, 24], name: "BBNR-ABSENDER", type: "an", req: "M", color: "var(--f-emerald)", desc: "Betriebsnummer des Absenders." },
+            { id: 4, pos: [25, 39], name: "BBNR-EMPFÄNGER", type: "an", req: "M", color: "var(--f-rose)", desc: "Betriebsnummer des Empfängers." },
+            { id: 5, pos: [40, 41], name: "VERSION-NR", type: "n", req: "M", color: "var(--f-amber)", desc: "Version des Datensatzes." },
+            { id: 6, pos: [42, 61], name: "DATUM-ERSTELLUNG", type: "n", req: "M", color: "var(--f-indigo)", desc: "Zeitstempel (JJJJMMTTHHMMSS + ms)." },
+            { id: 7, pos: [62, 62], name: "FEHLER-KENNZ", type: "n", req: "M", color: "var(--f-orange)", desc: "0=fehlerfrei, 1=fehlerhaft." },
+            { id: 8, pos: [63, 63], name: "FEHLER-ANZAHL", type: "n", req: "M", color: "var(--f-rose)", desc: "Anzahl Fehler." },
+            { id: 9, pos: [64, 75], name: "VSNR", type: "an", req: "M", color: "var(--f-cyan)", desc: "Versicherungsnummer." },
+            { id: 10, pos: [76, 77], name: "VSTR", type: "an", req: "M", color: "var(--f-emerald)", desc: "Versicherungsträger." },
+            { id: 11, pos: [78, 92], name: "BBNR-VU", type: "an", req: "M", color: "var(--f-fuchsia)", desc: "Betriebsnummer Verursacher." },
+            { id: 12, pos: [93, 112], name: "AZ-VU", type: "an", req: "m", color: "var(--f-lime)", desc: "Aktenzeichen Verursacher." },
+            { id: 13, pos: [113, 147], name: "RESERVE", type: "an", req: "M", color: "var(--f-indigo)", desc: "Reserviert." },
+            { id: 14, pos: [148, 162], name: "BBNR-BEI", type: "an", req: "K", color: "var(--f-indigo)", desc: "BNr Beihilfestelle." },
+            { id: 15, pos: [163, 170], name: "RESERVE", type: "an", req: "M", color: "var(--f-indigo)", desc: "Reserviert." },
+            { id: 16, id_pos: 171, pos: [171, 171], name: "MMAZ", type: "an", req: "M", color: "var(--f-rose)", desc: "Merkmal DBAZ vorhanden (J/N)." },
+            { id: 17, id_pos: 172, pos: [172, 172], name: "MMEZ", type: "an", req: "M", color: "var(--f-amber)", desc: "Merkmal DBEZ vorhanden (J/N)." },
+            { id: 18, pos: [173, 180], name: "RESERVE", type: "an", req: "M", color: "var(--f-indigo)", desc: "Reserviert." },
+            { id: 19, pos: [181, 181], name: "KENNZUE", type: "an", req: "M", color: "var(--f-rose)", desc: "Kennz. Übergang (5=MAZ)." },
+            { id: 20, pos: [182, 190], name: "RESERVE", type: "an", req: "M", color: "var(--f-indigo)", desc: "Reserviert." },
+            { id: 21, pos: [191, 194], name: "DBAZ-KENN", type: "an", req: "M", color: "var(--f-cyan)", desc: "Baustein-Kennung 'DBAZ'." },
+            { id: 22, pos: [195, 195], name: "KENNZST", type: "an", req: "M", color: "var(--f-orange)", desc: "Storno (J/N)." },
+            { id: 23, pos: [196, 197], name: "LEAT", type: "n", req: "M", color: "var(--f-rose)", desc: "Art (41=Alo)." },
+            { id: 24, pos: [198, 205], name: "ZRBG", type: "n", req: "M", color: "var(--f-indigo)", desc: "Beginn (JJJJMMTT)." },
+            { id: 25, pos: [206, 213], name: "ZREN", type: "n", req: "M", color: "var(--f-emerald)", desc: "Ende (JJJJMMTT)." }
+        ];
+
+        let currentMessage = "";
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tabId + '-btn').classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            // Re-render based on current filters
+            applyFilters();
+        }
+
+        function getFilteredSpecs() {
+            const typeFilter = document.getElementById('filter-type').value;
+            const reqFilter = document.getElementById('filter-req').value;
+
+            return DSAE_SPEC.filter(f => {
+                const matchType = typeFilter === 'all' || f.type === typeFilter;
+                const matchReq = reqFilter === 'all' || f.req === reqFilter;
+                return matchType && matchReq;
+            });
+        }
+
+        function applyFilters() {
+            const filtered = getFilteredSpecs();
+            document.getElementById('filter-count').textContent = `${filtered.length} von ${DSAE_SPEC.length} Feldern angezeigt`;
+
+            renderMessage(filtered);
+            renderSpecTable(filtered);
+
+            // Update active scenario description
+            const activeBtn = document.querySelector('.controls-row .btn-primary');
+            if (activeBtn) {
+                const match = activeBtn.getAttribute('onclick').match(/'([^']+)'/);
+                if (match) showScenarioDescription(match[1]);
+            }
+        }
+
+        function renderSpecTable(specs = DSAE_SPEC) {
+            const tbody = document.getElementById('spec-table-body');
+            tbody.innerHTML = '';
+            specs.forEach(f => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span class="field-nr">${f.id}</span></td>
+                        <td>${f.pos[0]}-${f.pos[1]}</td>
+                        <td style="color: ${f.color}; font-weight: bold;">${f.name}</td>
+                        <td style="color: var(--text-secondary);">${f.type}</td>
+                        <td style="font-weight: bold;">${f.req}</td>
+                        <td>${f.desc}</td>
+                    </tr>
+                `;
+            });
+            if (specs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">Keine Felder entsprechen den Filterkriterien.</td></tr>';
+            }
+        }
+
+        function loadSample(type) {
+            // Szenario-Buttons aktualisieren
+            document.querySelectorAll('.controls-row .btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                if (btn.getAttribute('onclick').includes(type)) btn.classList.add('btn-primary');
+            });
+
+            let msg = "DSAE".padEnd(4) + "DEUEV".padEnd(5);
+            msg += "76641777".padEnd(15) + "66667777".padEnd(15);
+            msg += "03" + "20260122143000123456" + "0" + "0";
+            msg += "12345678A901" + "0A" + "712345678901234".padEnd(15) + "AANR12345PERS1234567";
+            msg += "".padEnd(35) + "12345678".padEnd(15) + "".padEnd(8); // Beihilfestelle mit Testdaten
+
+            if (type === 'maz' || type === 'storno') {
+                msg += "J" + "N" + "".padEnd(8) + "5" + "".padEnd(9);
+                msg += "DBAZ" + (type === 'storno' ? "J" : "N") + "41" + "20240101" + "20240131";
+            } else if (type === 'krank') {
+                msg += "N" + "J" + "".padEnd(8) + "1" + "".padEnd(9);
+                msg += "DBEZ" + "N" + "00" + "02" + "20240101" + "20240115" + "E" + "002500" + "0018550" + "W" + "N";
+            }
+
+            currentMessage = msg;
+            applyFilters();
+        }
+
+        function showScenarioDescription(type) {
+            const panel = document.getElementById('scenario-desc-panel');
+            const title = document.getElementById('scenario-title');
+            const text = document.getElementById('scenario-text');
+            panel.style.display = 'block';
+
+            const filteredCount = getFilteredSpecs().length;
+            const filterInfo = filteredCount < DSAE_SPEC.length ? `<br><i style="color: var(--warning); font-size: 0.85rem;">Hinweis: Es sind Filter aktiv. Gezeigt werden ${filteredCount} von ${DSAE_SPEC.length} Feldern.</i>` : "";
+
+            const scenarios = {
+                maz: {
+                    title: "💡 Szenario: MAZ-Meldung (Anrechnungszeit)",
+                    text: `Der Standard-Anwendungsfall. Es wird eine Anrechnungszeit (Grund 41) gemeldet. <br><b>Unterschied / Besonderheit:</b> Feld 171 (MMAZ) ist auf 'J' gesetzt, was signalisiert, dass der Baustein 'DBAZ' (Anrechnungszeiten) ab Position 191 folgt. Dies ist die Kernfunktionalität für die Meldung von Arbeitsunfähigkeitszeiten über 28 Tage.${filterInfo}`
+                },
+                storno: {
+                    title: "🔄 Szenario: Storno-Meldung",
+                    text: `Ermöglicht die Korrektur oder Rücknahme bereits übermittelter Daten. <br><b>Erweiterung:</b> Im Baustein DBAZ (Position 195) wird das Kennzeichen 'J' für Storno gesetzt. Dies löst bei der Rentenversicherung die Stornierung des zuvor gemeldeten Zeitraums aus.${filterInfo}`
+                },
+                krank: {
+                    title: "🏥 Szenario: Krankengeld (DBEZ)",
+                    text: `Erweiterter Datensatz für Entgeltersatzleistungen. <br><b>Unterschied:</b> Statt MMAZ wird Feld 172 (MMEZ) auf 'J' gesetzt. Damit folgt der Baustein 'DBEZ', der zusätzliche finanzielle Informationen (Brutto/Netto-Entgelt, Beitragsanteile) für die Rentenberechnung übermittelt.${filterInfo}`
+                }
+            };
+
+            const s = scenarios[type];
+            title.textContent = s.title;
+            text.innerHTML = s.text;
+        }
+
+        function renderMessage(specs = DSAE_SPEC) {
+            const container = document.getElementById('message-container');
+            container.innerHTML = '';
+
+            if (specs.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-secondary); font-size: 1rem; text-align: center; width: 100%; padding: 40px;">Keine Felder für gewählte Filter verfügbar.</div>';
+                return;
+            }
+
+            specs.forEach(field => {
+                const [start, end] = field.pos;
+                const value = currentMessage.slice(start - 1, end);
+
+                if (value.length > 0) {
+                    const span = document.createElement('span');
+                    span.className = `field-span`;
+                    span.style.color = field.color;
+                    span.textContent = value;
+                    span.onclick = () => selectField(field, value, span);
+                    span.onmouseenter = (e) => showTooltip(e, field.id, field.name, field.type, field.req);
+                    span.onmouseleave = hideTooltip;
+                    container.appendChild(span);
+                }
+            });
+            validateMessage();
+        }
+
+        function selectField(field, value, element) {
+            document.querySelectorAll('.field-span').forEach(s => s.classList.remove('active'));
+            element.classList.add('active');
+
+            document.getElementById('active-value-display').style.display = 'block';
+            document.getElementById('current-field-value').textContent = value;
+
+            const explanation = FIELD_DETAILS[field.id] || "Keine detaillierte Erläuterung vorhanden.";
+            document.getElementById('field-explanation-container').innerHTML = `
+                <span class="detail-label">Inhalt / Erläuterung</span>
+                ${explanation}
+            `;
+
+            document.getElementById('field-info-content').innerHTML = `
+                <div style="margin-top: 10px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <span class="field-nr" style="transform: scale(1.2); margin-right: 15px;">${field.id}</span>
+                        <h3 style="color: ${field.color}; margin: 0; font-size: 1.4rem;">${field.name}</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+                        <div><span class="detail-label">Position</span><b>${field.pos[0]}-${field.pos[1]}</b></div>
+                        <div><span class="detail-label">Länge</span><b>${field.pos[1] - field.pos[0] + 1}</b></div>
+                        <div><span class="detail-label">Typ</span><b>${field.type}</b></div>
+                        <div><span class="detail-label">Pflicht</span><b>${field.req}</b></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function validateMessage() {
+            const grid = document.getElementById('validation-grid');
+            grid.innerHTML = '';
+
+            // Spezifische Validierungen
+            const vsnrStr = currentMessage.slice(63, 75).trim();
+            const isVsnrValid = vsnrStr.length > 0 && /^[0-9]{8}[A-Z][0-9]{3}$/.test(vsnrStr);
+
+            const mmaz = currentMessage.charAt(170);
+            const hasDbaz = currentMessage.includes("DBAZ");
+            const isMmazValid = (mmaz === 'J' && hasDbaz) || (mmaz === 'N' && !hasDbaz);
+
+            const rules = [
+                { name: "VSNR Format", res: isVsnrValid, desc: `Pos 64-75: ${vsnrStr || 'leer'}` },
+                { name: "DBAZ Konsistenz", res: isMmazValid, desc: `MMAZ(171)='${mmaz || ' '}', DBAZ: ${hasDbaz}` },
+                { name: "Gesamtlänge", res: currentMessage.length >= 213, desc: `Aktuell ${currentMessage.length} Zeichen` },
+                { name: "Kennung", res: currentMessage.startsWith("DSAE"), desc: "Wurzel-Kennung stimmt" }
+            ];
+
+            rules.forEach(r => {
+                grid.innerHTML += `
+                    <div class="validation-card ${r.res ? '' : 'error'}">
+                        <div class="validation-icon">${r.res ? '🟢' : '🔴'}</div>
+                        <div>
+                            <div style="font-weight: bold;">${r.name}</div>
+                            <div style="font-size: 0.8rem; opacity: 0.7;">${r.desc}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function showTooltip(e, nr, name, type, req) {
+            const tt = document.getElementById('tooltip');
+            const displayType = type || "an";
+            const displayReq = req || "M";
+            tt.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <span class="field-nr" style="margin-right: 0;">${nr}</span>
+                    <b>${name}</b>
+                </div>
+                <div style="font-size: 0.8rem; opacity: 0.8;">Typ: ${displayType} | Pflicht: ${displayReq}</div>
+            `;
+            tt.style.display = 'block';
+            tt.style.left = (e.pageX + 10) + 'px';
+            tt.style.top = (e.pageY + 10) + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').style.display = 'none';
+        }
+
+        function exportData() {
+            const blob = new Blob([currentMessage], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = "DSAE_Export.txt";
+            a.click();
+        }
+
+        window.onload = () => loadSample('maz');
+    </script>
+</body>
+
+</html>
