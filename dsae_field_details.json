@@ -37,7 +37,7 @@
   {
     "id": 8,
     "name": "FEHLER-ANZAHL",
-    "details": "Gibt die Anzahl der im Datensatz enthaltenen Fehler an. Bei fehlerfreien Meldungen steht hier '00'."
+    "details": "Gibt die Anzahl der im Datensatz enthaltenen Fehler an."
   },
   {
     "id": 9,

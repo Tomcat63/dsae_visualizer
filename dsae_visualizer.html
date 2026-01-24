@@ -445,7 +445,7 @@
             5: "Versionsnummer des Datensatzes. Seit dem 01.01.2025 ist der Festwert '03' zu verwenden. Ältere Versionen werden nicht mehr unterstützt.",
             6: "Zeitpunkt der Erstellung des Datensatzes im Format JJJJMMTTHHMMSSNNNNNN (Jahr, Monat, Tag, Stunde, Minute, Sekunde, Mikrosekunden).",
             7: "Kennzeichen für die Fehlerhaftigkeit des Datensatzes: 0=fehlerfrei, 1=fehlerhaft (Meldung wurde abgewiesen), 2=manuelle Klärung erforderlich.",
-            8: "Gibt die Anzahl der im Datensatz enthaltenen Fehler an. Bei fehlerfreien Meldungen steht hier '00'.",
+            8: "Gibt die Anzahl der im Datensatz enthaltenen Fehler an.",
             9: "Versicherungsnummer des Versicherten. Format: Bereichsnummer (2), Geburtstag (2), Geburtsmonat (2), Geburtsjahr (2), Anfangsbuchstabe des Geburtsnamens (1), Seriennummer (2), Prüfziffer (1).",
             10: "Nummer des zuständigen Versicherungsträgers (z.B. DRV Bund = 11-19, DRV Knappschaft-Bahn-See = 80, etc.).",
             11: "Betriebsnummer des Verursachers. Die Stelle, die die Meldung ursprünglich veranlasst hat (z.B. Krankenkasse oder Arbeitsagentur).",
@@ -721,7 +721,12 @@
             a.click();
         }
 
-        window.onload = () => loadSample('maz');
+        window.onload = () => {
+            loadSample('maz');
+            // Trigger initial click on the first field (DSAE)
+            const firstField = document.querySelector('.field-span');
+            if (firstField) firstField.click();
+        };
     </script>
 </body>
 
